@@ -1,0 +1,61 @@
+% Example incident report demonstrating the cyberpunk-report framework.
+\ReportReset
+\ReportTitle{EXAMPLE SERVICE OUTAGE}
+\ReportSubtitle{Nightly Batch Pipeline --- Example Corp}
+\ReportDateLabel{Date}
+\ReportDateValue{March 18, 2026}
+\ReportStatus{Resolved}
+\ReportProtocolState{CLOSED}
+
+\MetadataRow{Reported By}{Alex Doe}
+\MetadataRow{Investigated By}{Jamie Roe}
+\MetadataRow{System}{Nightly ETL batch}
+\MetadataRow{Severity}{Medium}
+\MetadataRow{Status}{\ReportResolvedStatus}
+
+\RenderReportHeader
+
+\ReportSection{01 // INCIDENT SUMMARY}
+
+\begin{ReportNarrativeBlock}[neonblue]
+{\color{textsoft}On March 18 the nightly batch failed: the \cybercode{ETL\_LOAD}
+step exited with a lock timeout while writing to
+\cyberpath{D:/data/warehouse/stage}. Downstream morning reports were not
+produced until the batch was re-run.}
+\end{ReportNarrativeBlock}
+
+\ReportSection{02 // TIMELINE}
+
+\begin{ReportNumberedBlock}[warningyellow]
+\item 02:00 --- scheduled batch starts.
+\item 02:14 --- \cybercode{ETL\_LOAD} raises a lock timeout and the batch aborts.
+\item 08:05 --- missing reports noticed; incident opened.
+\item 09:30 --- stale lock released, batch re-run completes successfully.
+\end{ReportNumberedBlock}
+
+\ReportSection{03 // ROOT CAUSE}
+
+\begin{ReportBulletBlock}[hotpink]
+\item A crashed ad-hoc session from the previous day still held a table lock.
+\item The batch had no retry logic for lock timeouts, so a single collision was fatal.
+\end{ReportBulletBlock}
+
+\ReportSection{04 // RESOLUTION}
+
+\begin{ReportTableBlock}[neongreen]
+\begin{tabularx}{\textwidth}{@{}L{0.3\textwidth}Y@{}}
+\textcolor{hotpink}{\textbf{Action}} & \textcolor{hotpink}{\textbf{Detail}} \\
+Immediate fix & Stale session killed; batch re-run to completion. \\
+Preventive fix & Retry with backoff added around \cybercode{ETL\_LOAD}. \\
+Monitoring & Batch failure now pages instead of waiting for morning discovery. \\
+\end{tabularx}
+\end{ReportTableBlock}
+
+\ReportSubsection{Verification}
+
+\begin{ReportCodeSnippetBlock}[electricblue]
+run\_batch --date 2026-03-18 --verify : EXIT 0
+\end{ReportCodeSnippetBlock}
+
+\ReportFooterNote{Prepared on March 18, 2026 as a demonstration of the cyberpunk-report framework.}
+\ReportFinalStatusLine{SYSTEM STATUS // INCIDENT PROTOCOL CLOSED // ALL SYSTEMS NOMINAL}

@@ -1,0 +1,317 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{cyberpunk-report}[2026/03/18 Cyberpunk incident report framework]
+
+\RequirePackage[top=0.5cm,bottom=0.5cm,left=0.85cm,right=0.85cm]{geometry}
+\RequirePackage{graphicx}
+\RequirePackage{array}
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+\RequirePackage{xltabular}
+\RequirePackage[table]{xcolor}
+\RequirePackage{tikz}
+\usetikzlibrary{calc,arrows.meta,positioning}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{fancyhdr}
+\RequirePackage{eso-pic}
+\RequirePackage[hidelinks]{hyperref}
+\RequirePackage{amssymb}
+\RequirePackage{ragged2e}
+\RequirePackage{enumitem}
+\RequirePackage{colortbl}
+\RequirePackage{pagecolor}
+\RequirePackage{longtable}
+\RequirePackage{multicol}
+\RequirePackage{needspace}
+\RequirePackage[whole]{bxcjkjatype}
+\RequirePackage{xparse}
+\RequirePackage{etoolbox}
+
+\definecolor{bgblack}{RGB}{40,40,40}
+\definecolor{deepbg}{RGB}{40,40,40}
+\definecolor{panelA}{RGB}{22,18,40}
+\definecolor{panelB}{RGB}{14,34,42}
+\definecolor{panelC}{RGB}{28,16,28}
+\definecolor{panelD}{RGB}{18,26,52}
+\definecolor{neonpink}{RGB}{255,20,147}
+\definecolor{hotpink}{RGB}{255,80,190}
+\definecolor{neonblue}{RGB}{0,255,255}
+\definecolor{electricblue}{RGB}{80,180,255}
+\definecolor{neongreen}{RGB}{57,255,20}
+\definecolor{acidgreen}{RGB}{150,255,80}
+\definecolor{neonpurple}{RGB}{255,0,255}
+\definecolor{neonred}{RGB}{255,70,70}
+\definecolor{warningyellow}{RGB}{255,220,80}
+\definecolor{textwhite}{RGB}{245,248,255}
+\definecolor{textsoft}{RGB}{210,220,235}
+\definecolor{textdim}{RGB}{160,178,205}
+\definecolor{gridcyan}{RGB}{0,170,220}
+\definecolor{gridpink}{RGB}{255,40,150}
+
+\pagecolor{bgblack}
+\color{textwhite}
+\renewcommand{\familydefault}{\sfdefault}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+\arrayrulecolor{neonblue}
+\keepXColumns
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\textcolor{hotpink}{\scriptsize\textbf{\thepage}}}
+
+\newtcolorbox{glowbox}[1]{
+  colback=deepbg,
+  colframe=#1,
+  coltext=textsoft,
+  arc=0mm,
+  boxrule=0.7pt,
+  left=6pt,right=6pt,top=5pt,bottom=5pt,
+  enhanced jigsaw,
+  breakable,
+  borderline={1.0pt}{0pt}{#1,opacity=0.75},
+  borderline={1.8pt}{0.55pt}{#1,opacity=0.32},
+  borderline={2.5pt}{1.0pt}{#1,opacity=0.14},
+  overlay={
+    \draw[#1,opacity=0.60,line width=0.65pt]
+      ([xshift=2pt,yshift=-2pt]frame.north west) -- ([xshift=16pt,yshift=-2pt]frame.north west);
+    \draw[#1,opacity=0.60,line width=0.65pt]
+      ([xshift=2pt,yshift=-2pt]frame.north west) -- ([xshift=2pt,yshift=-16pt]frame.north west);
+    \draw[#1,opacity=0.60,line width=0.65pt]
+      ([xshift=-2pt,yshift=2pt]frame.south east) -- ([xshift=-16pt,yshift=2pt]frame.south east);
+    \draw[#1,opacity=0.60,line width=0.65pt]
+      ([xshift=-2pt,yshift=2pt]frame.south east) -- ([xshift=-2pt,yshift=16pt]frame.south east);
+  }
+}
+
+\newtcolorbox{sectiontitle}{
+  colback=panelC,
+  colframe=neonpink,
+  arc=0mm,
+  boxrule=0.7pt,
+  left=4pt,right=4pt,top=2pt,bottom=2pt,
+  enhanced,
+  borderline={1.0pt}{0pt}{neonpink,opacity=0.8},
+  borderline={1.8pt}{0.55pt}{neonblue,opacity=0.26},
+}
+
+\newcommand{\sectiontitlecmd}[1]{
+  \needspace{8\baselineskip}
+  \vspace{0.15cm}
+  \begin{sectiontitle}
+    \textcolor{neonblue}{\textbf{#1}}
+  \end{sectiontitle}
+  \vspace{0.05cm}
+}
+
+\newtcolorbox{subsecbox}{
+  colback=panelD,
+  colframe=electricblue,
+  arc=0mm,
+  boxrule=0.4pt,
+  left=4pt,right=4pt,top=2pt,bottom=2pt,
+  enhanced,
+  borderline={0.6pt}{0pt}{electricblue,opacity=0.5},
+}
+
+\newcommand{\subsectitlecmd}[1]{
+  \needspace{6\baselineskip}
+  \vspace{0.08cm}
+  \begin{subsecbox}
+    \textcolor{hotpink}{\textbf{#1}}
+  \end{subsecbox}
+  \vspace{0.03cm}
+}
+
+\newcommand{\glitchtitle}[1]{
+\begin{tikzpicture}[baseline=(text.base)]
+\node[text=neonblue,opacity=0.14,font=\fontsize{20}{22}\selectfont\bfseries] (text) {#1};
+\node[text=neonred,opacity=0.22,font=\fontsize{20}{22}\selectfont\bfseries]
+at ([xshift=-1.4pt,yshift=-1.8pt]text.center) {#1};
+\node[text=neonpurple,opacity=0.24,font=\fontsize{20}{22}\selectfont\bfseries]
+at ([xshift=2.2pt,yshift=1.0pt]text.center) {#1};
+\node[text=neongreen,opacity=0.13,font=\fontsize{20}{22}\selectfont\bfseries]
+at ([xshift=0.7pt,yshift=-1.0pt]text.center) {#1};
+\node[text=hotpink,font=\fontsize{20}{22}\selectfont\bfseries]
+at (text.center) {#1};
+\end{tikzpicture}
+}
+
+\newcommand{\cybercode}[1]{\textcolor{neongreen}{\texttt{#1}}}
+\newcommand{\cyberpath}[1]{\textcolor{electricblue}{\texttt{#1}}}
+\newcommand{\cyberwarn}[1]{\textcolor{warningyellow}{\textbf{#1}}}
+\newcommand{\cyberhot}[1]{\textcolor{hotpink}{\textbf{#1}}}
+\newcommand{\cybercyan}[1]{\textcolor{neonblue}{\textbf{#1}}}
+\newcommand{\cyberacid}[1]{\textcolor{acidgreen}{\textbf{#1}}}
+\newcommand{\ReportResolvedStatus}{\textcolor{neongreen}{\textbf{RESOLVED}}}
+\newcommand{\ReportOpenStatus}{\textcolor{warningyellow}{\textbf{OPEN}}}
+\newcommand{\ReportClosedLine}[1]{\textcolor{textdim}{\scriptsize #1}\quad\textcolor{neongreen}{$\checkmark$}}
+
+\newcommand{\randombinary}{%
+  \foreach \i in {1,...,10}{%
+    \pdfuniformdeviate 2%
+  }%
+}
+
+\AddToShipoutPicture{%
+\begin{tikzpicture}[remember picture,overlay]
+\fill[bgblack] (current page.south west) rectangle (current page.north east);
+\draw[hotpink,line width=1.0pt,opacity=0.88]
+($(current page.south west)+(0.24cm,0.24cm)$)
+rectangle
+($(current page.north east)+(-0.24cm,-0.24cm)$);
+\draw[neonblue,line width=0.8pt,opacity=0.24]
+($(current page.south west)+(0.36cm,0.36cm)$)
+rectangle
+($(current page.north east)+(-0.36cm,-0.36cm)$);
+\draw[neonblue,line width=0.8pt,opacity=0.18]
+(current page.south west) -- (current page.north east);
+\draw[neonpink,line width=0.7pt,opacity=0.13]
+(current page.south east) -- (current page.north west);
+\foreach \x in {1,...,14}{
+  \draw[gridcyan,opacity=0.055]
+  ($(current page.south west)+(0.35cm,\x*1.85cm)$) --
+  ($(current page.south east)+(-0.35cm,\x*1.85cm)$);
+}
+\foreach \y in {1,...,8}{
+  \draw[gridpink,opacity=0.045]
+  ($(current page.south west)+(\y*2.3cm,0.35cm)$) --
+  ($(current page.north west)+(\y*2.3cm,-0.35cm)$);
+}
+\foreach \i in {1,...,402}{
+  \node[text=neongreen, opacity=0.3, font=\footnotesize\bfseries]
+    at ($(current page.south west) + (rand*\paperwidth, rand*\paperheight)$) {\randombinary};
+}
+\end{tikzpicture}%
+}
+
+\newcolumntype{L}[1]{>{\color{textwhite}\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\color{textwhite}\Centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\color{textwhite}\RaggedLeft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\color{textwhite}\RaggedRight\arraybackslash}X}
+\newcolumntype{Z}{>{\color{textwhite}\RaggedLeft\arraybackslash}X}
+
+\newcommand{\cpreport@title}{}
+\newcommand{\cpreport@subtitle}{}
+\newcommand{\cpreport@datelabel}{Date}
+\newcommand{\cpreport@datevalue}{}
+\newcommand{\cpreport@status}{}
+\newcommand{\cpreport@protocolstate}{}
+\newcommand{\cpreport@metadatarows}{}
+
+\NewDocumentCommand{\ReportReset}{}{
+  \gdef\cpreport@title{}
+  \gdef\cpreport@subtitle{}
+  \gdef\cpreport@datelabel{Date}
+  \gdef\cpreport@datevalue{}
+  \gdef\cpreport@status{}
+  \gdef\cpreport@protocolstate{}
+  \gdef\cpreport@metadatarows{}
+}
+
+\NewDocumentCommand{\ReportTitle}{m}{\gdef\cpreport@title{#1}}
+\NewDocumentCommand{\ReportSubtitle}{m}{\gdef\cpreport@subtitle{#1}}
+\NewDocumentCommand{\ReportDateLabel}{m}{\gdef\cpreport@datelabel{#1}}
+\NewDocumentCommand{\ReportDateValue}{m}{\gdef\cpreport@datevalue{#1}}
+\NewDocumentCommand{\ReportStatus}{m}{\gdef\cpreport@status{#1}}
+\NewDocumentCommand{\ReportProtocolState}{m}{\gdef\cpreport@protocolstate{#1}}
+\NewDocumentCommand{\MetadataRow}{mm}{
+  \gappto\cpreport@metadatarows{\textcolor{hotpink}{\textbf{#1}} & #2 \\}
+}
+
+\NewDocumentCommand{\RenderReportHeader}{}{
+  \small
+  \vspace*{-0.35cm}
+  \begin{center}
+  \colorbox{bgblack}{
+  \parbox{0.985\textwidth}{
+  \centering
+  \glitchtitle{\cpreport@title}\\[-0.1em]
+  {\textcolor{neonblue}{\normalsize \cpreport@subtitle}}\\[-0.15em]
+  {\textcolor{neongreen}{\footnotesize \cpreport@datelabel: \cpreport@datevalue \quad | \quad Status: \cpreport@status}}\\[-0.05em]
+  {\textcolor{hotpink}{\scriptsize INCIDENT PROTOCOL // \cpreport@protocolstate}}
+  }}
+  \end{center}
+  \vspace{0.08cm}
+
+  \begin{glowbox}{neongreen}
+  {\textcolor{hotpink}{\textbf{INCIDENT METADATA}}}\\[0.18em]
+  {\color{textsoft}
+  \begin{tabular}{@{}L{0.22\textwidth}L{0.73\textwidth}@{}}
+  \cpreport@metadatarows
+  \end{tabular}
+  }
+  \end{glowbox}
+}
+
+\NewDocumentCommand{\ReportSection}{m}{\sectiontitlecmd{#1}}
+\NewDocumentCommand{\ReportSubsection}{m}{\subsectitlecmd{#1}}
+
+\NewDocumentEnvironment{ReportBlock}{O{neonblue}+b}
+  {\begin{glowbox}{#1}#2\end{glowbox}}
+  {}
+
+\NewDocumentEnvironment{ReportNarrativeBlock}{O{neonblue}+b}
+  {\begin{glowbox}{#1}{\color{textsoft}#2}\end{glowbox}}
+  {}
+
+\NewDocumentEnvironment{ReportBulletBlock}{O{neonblue} O{leftmargin=1.2em,itemsep=0.15em,topsep=0.05em,parsep=0pt}+b}
+  {\begin{glowbox}{#1}{\color{textsoft}\begin{itemize}[#2]#3\end{itemize}}\end{glowbox}}
+  {}
+
+\NewDocumentEnvironment{ReportNumberedBlock}{O{neonblue} O{leftmargin=1.5em,itemsep=0.18em,topsep=0.05em,parsep=0pt}+b}
+  {\begin{glowbox}{#1}{\color{textsoft}\begin{enumerate}[#2]#3\end{enumerate}}\end{glowbox}}
+  {}
+
+\NewDocumentEnvironment{ReportTableBlock}{O{neonblue}+b}
+  {\begin{glowbox}{#1}#2\end{glowbox}}
+  {}
+
+\NewDocumentEnvironment{ReportLongTableBlock}{O{neonblue} m m m O{1.15} O{3pt} +b}
+  {
+    \begingroup
+    \renewcommand{\arraystretch}{#5}
+    \setlength{\tabcolsep}{#6}
+    \arrayrulecolor{#1}
+    \begin{xltabular}{\textwidth}{#2}
+    \specialrule{0.7pt}{0pt}{0pt}
+    \rowcolor{panelD}
+    #4 \\
+    \specialrule{0.5pt}{0pt}{0pt}
+    \endfirsthead
+    \specialrule{0.7pt}{0pt}{0pt}
+    \rowcolor{panelD}
+    #4 \\
+    \specialrule{0.5pt}{0pt}{0pt}
+    \endhead
+    \specialrule{0.5pt}{0pt}{0pt}
+    \multicolumn{#3}{@{}r@{}}{\textcolor{textdim}{\scriptsize continued on next page}} \\
+    \specialrule{0.5pt}{0pt}{0pt}
+    \endfoot
+    \specialrule{0.7pt}{0pt}{0pt}
+    \endlastfoot
+    #7
+    \end{xltabular}
+    \endgroup
+  }
+  {}
+
+\NewDocumentEnvironment{ReportCodeSnippetBlock}{O{neonblue}+b}
+  {\begin{glowbox}{#1}\begin{center}\textcolor{neongreen}{\texttt{#2}}\end{center}\end{glowbox}}
+  {}
+
+\NewDocumentCommand{\ReportFooterNote}{m}{
+  \vfill
+  \begin{center}
+  {\textcolor{textdim}{\scriptsize #1}}
+  \end{center}
+}
+
+\NewDocumentCommand{\ReportFinalStatusLine}{m}{
+  \vspace{0.3cm}
+  \begin{center}
+  \ReportClosedLine{#1}
+  \end{center}
+}
